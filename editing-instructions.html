@@ -140,6 +140,26 @@ dd { margin: 4px 0 0; }
 .note { border: 1px solid var(--burgundy); padding: 16px 18px; background: #fff; }
 .note p:last-child { margin-bottom: 0; }
 
+a { color: var(--wine); text-decoration: underline; text-underline-offset: 3px; }
+a:hover { color: var(--burgundy); }
+a:focus-visible { outline: 2px solid var(--burgundy); outline-offset: 3px; }
+
+.loom { margin-top: 24px; padding: 16px 18px; background: #fff; border-left: 3px solid var(--rose); }
+.loom h3 { font-size: 16px; margin-bottom: 8px; }
+.loom p { margin: 0 0 6px; overflow-wrap: anywhere; }
+.loom p:last-child { margin-bottom: 0; }
+
+#update .note > p { overflow-wrap: anywhere; }
+.short-bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin-top: 14px; padding: 10px 16px; background: var(--burgundy); color: var(--cream); }
+.short-bar span { font-size: 12px; letter-spacing: 2.5px; text-transform: uppercase; font-weight: 500; }
+pre#promptShort {
+  margin: 0; padding: 16px; background: #fff; border: 1px solid var(--burgundy); border-top: 0;
+  white-space: pre-wrap; overflow-wrap: anywhere;
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  font-size: 13px; line-height: 1.6; color: var(--ink);
+}
+.after-note { margin-top: 20px; overflow-wrap: anywhere; }
+
 @media (max-width: 520px) {
   body { padding-block: 32px 56px; }
   section { margin-top: 48px; }
@@ -155,8 +175,14 @@ dd { margin: 4px 0 0; }
 
   <header>
     <div class="eyebrow">For Dasha</div>
-    <h1>Edit your template blocks with AI</h1>
+    <h1>Edit your website blocks with AI</h1>
     <p class="lede">Copy one prompt, paste in the code from a block, say what you want changed, and the AI sends back the full updated code to paste in. Your colors, fonts and mobile layout stay protected.</p>
+
+    <div class="loom">
+      <h3>Loom examples</h3>
+      <p>Example 1: <a href="https://www.loom.com/share/74726a04d59f40dbabbb06243fb7bc0a" target="_blank" rel="noopener">https://www.loom.com/share/74726a04d59f40dbabbb06243fb7bc0a</a></p>
+      <p>Example 2: <a href="https://www.loom.com/share/ebd4f85ab61b4e6a9f3595d64b7995a1" target="_blank" rel="noopener">https://www.loom.com/share/ebd4f85ab61b4e6a9f3595d64b7995a1</a></p>
+    </div>
   </header>
 
   <section id="how">
@@ -296,6 +322,19 @@ Its caption should say: "Live portraits at a rehearsal dinner."</pre>
     </div>
   </section>
 
+  <section id="update">
+    <div class="note">
+      <p><strong>NOTE:</strong> If you have another update, you don’t need to recopy the entire prompt. All you have to do is copy and paste this prompt only:</p>
+      <div class="short-bar">
+        <span>Copy this for later updates</span>
+        <button type="button" class="copy" id="copyShortBtn">Copy short prompt</button>
+      </div>
+      <pre id="promptShort" tabindex="0" aria-label="The short prompt to copy"></pre>
+      <p class="copy-status" id="copyShortStatus" role="status" aria-live="polite"></p>
+    </div>
+    <p class="after-note">Example 3: <a href="https://www.loom.com/share/430170927d8f417e8b8df1f9fc82e6fd" target="_blank" rel="noopener">https://www.loom.com/share/430170927d8f417e8b8df1f9fc82e6fd</a></p>
+  </section>
+
 </div>
 
 <script>
@@ -380,6 +419,44 @@ Its caption should say: "Live portraits at a rehearsal dinner."</pre>
         selectFallback
       );
     } catch (e) { selectFallback(); }
+  });
+
+  /* ---------- Short prompt (for later updates) ---------- */
+  var SHORT = [
+'1. PREVIOUSLY WRITTEN CODE (copied from the template):',
+'[PASTE CODE HERE]',
+'',
+'2. CONTENT TO CHANGE (what I want changed):',
+'[WRITE WHAT IS THERE NOW AND WHAT IT SHOULD SAY INSTEAD]',
+'',
+'3. OTHER SPECIFIC INSTRUCTIONS (write None if there are none):',
+'[ORDER OF CONTENT, COLORS, THEME, NEW IMAGES, ITEMS TO ADD OR REMOVE, ETC.]'
+  ].join('\n');
+
+  var preS = document.getElementById('promptShort');
+  var btnS = document.getElementById('copyShortBtn');
+  var statusS = document.getElementById('copyShortStatus');
+  preS.textContent = SHORT;
+
+  function selectShort() {
+    var r = document.createRange();
+    r.selectNodeContents(preS);
+    var s = window.getSelection();
+    s.removeAllRanges();
+    s.addRange(r);
+    preS.focus();
+    statusS.textContent = 'The text is selected. Press Ctrl + C (or Cmd + C on a Mac) to copy it.';
+  }
+
+  btnS.addEventListener('click', function () {
+    try {
+      navigator.clipboard.writeText(SHORT).then(function () {
+        btnS.classList.add('done');
+        btnS.textContent = 'Copied';
+        statusS.textContent = 'Copied. Paste it into your existing AI chat.';
+        setTimeout(function () { btnS.classList.remove('done'); btnS.textContent = 'Copy short prompt'; }, 2500);
+      }, selectShort);
+    } catch (e) { selectShort(); }
   });
 
 })();
